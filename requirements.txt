@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-CORS
+psycopg2-binary
+gunicorn
+tensorflow
+numpy
+pandas
+scikit-learn
+requests
+ta
+bytez

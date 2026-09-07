@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- 
+  NOTE: Starts in 'dark' by default. 
+  app.js will remove this if user preference is light.
+-->
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Price Predictor AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#f0f9ff', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490', 900: '#164e63' },
+                        crypto: { bitcoin: '#f7931a', ethereum: '#627eea' },
+                        neon: { cyan: '#00ffff', purple: '#b833ff', pink: '#ff006e' }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-900 dark:bg-gradient-to-br dark:from-gray-900 dark:via-slate-800 dark:to-black dark:text-gray-100 min-h-screen transition-all duration-300">
+    
+    <nav class="sticky top-0 z-50 backdrop-blur-xl border-b bg-white/80 border-gray-200 dark:bg-gradient-to-r dark:from-gray-900/90 dark:to-slate-800/90 dark:border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4">
+                    <!-- Icon 1 -->
+                    <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl flex items-center justify-center glow-effect">
+                        <i data-feather="trending-up" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-cyan-600 dark:gradient-text">
+                            Crypto Predictor AI
+                        </h1>
+                        <p class="text-sm font-medium text-cyan-700 dark:text-cyan-300">AI-Powered Market Intelligence</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span>Live Data</span>
+                    </div>
+                    <!-- 
+                      Theme Toggle: JS will swap the icons by re-running feather.replace()
+                    -->
+                    <button id="darkModeToggle" class="p-3 rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-white/10 dark:hover:bg-white/20 transition-all duration-300 hover:scale-110">
+                        <i data-feather="moon" class="w-5 h-5 block dark:hidden text-cyan-700"></i>
+                        <i data-feather="sun" class="w-5 h-5 hidden dark:block text-cyan-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Header Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+            <!-- Card 1 -->
+            <div class="p-6 text-center bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg stat-card">
+                <!-- Icon 2 -->
+                <div class="w-12 h-12 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 rounded-2xl flex items-center justify-center mx-auto mb-3 glow-effect">
+                    <i data-feather="zap" class="w-6 h-6 text-cyan-600 dark:text-cyan-400"></i>
+                </div>
+                <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 mb-1">AI Predictions</h3>
+                <p class="text-2xl font-black text-gray-800 dark:text-white" id="totalPredictions">0</p>
+                <p class="text-xs text-cyan-600 dark:text-cyan-400 mt-1">Generated</p>
+            </div>
+            
+            <!-- Card 2 -->
+            <div class="p-6 text-center bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg stat-card">
+                <!-- Icon 3 (ADDED GLOW) -->
+                <div class="w-12 h-12 bg-gradient-to-br from-green-500/30 to-emerald-500/30 rounded-2xl flex items-center justify-center mx-auto mb-3 glow-effect">
+                    <i data-feather="target" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
+                </div>
+                <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 mb-1">Accuracy Rate</h3>
+                <p class="text-2xl font-black text-green-600 dark:text-green-400">57%</p>
+                <p class="text-xs text-green-600 dark:text-green-400 mt-1">Success Rate</p>
+            </div>
+            
+            <!-- Card 3 -->
+            <div class="p-6 text-center bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg stat-card">
+                <!-- Icon 4 (ADDED GLOW) -->
+                <div class="w-12 h-12 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-2xl flex items-center justify-center mx-auto mb-3 glow-effect">
+                    <i data-feather="layers" class="w-6 h-6 text-purple-600 dark:text-purple-400"></i>
+                </div>
+                <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 mb-1">Cryptocurrencies</h3>
+                <p class="text-2xl font-black text-purple-600 dark:text-purple-400">8</p> <!-- Changed to 8 -->
+                <p class="text-xs text-purple-600 dark:text-purple-400 mt-1">Supported</p>
+            </div>
+            
+            <!-- Card 4 -->
+            <div class="p-6 text-center bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg stat-card">
+                <!-- Icon 5 (ADDED GLOW) -->
+                <div class="w-12 h-12 bg-gradient-to-br from-orange-500/30 to-red-500/30 rounded-2xl flex items-center justify-center mx-auto mb-3 glow-effect">
+                    <i data-feather="trending-up" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
+                </div>
+                <h3 class="text-sm font-bold text-gray-600 dark:text-gray-300 mb-1">Market Analysis</h3>
+                <p class="text-2xl font-black text-orange-600 dark:text-orange-400">24/7</p>
+                <p class="text-xs text-orange-600 dark:text-orange-400 mt-1">Live Updates</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Prediction Form -->
+            <div class="lg:col-span-1">
+                <div class="p-8 bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <!-- Icon 6 -->
+                        <div class="w-14 h-14 bg-gradient-to-br from-cyan-500 to-purple-600 rounded-2xl flex items-center justify-center glow-effect">
+                            <i data-feather="cpu" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <!-- 
+                              FIXED: Added theme-aware text colors
+                            -->
+                            <h2 class="text-2xl font-bold text-cyan-600 dark:text-cyan-400">AI Prediction</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Generate smart forecasts</p>
+                        </div>
+                    </div>
+                    
+                    <form id="predictionForm" class="space-y-8">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-3">
+                                <i data-feather="database" class="w-4 h-4 inline mr-2 text-cyan-600 dark:text-cyan-400"></i> <!-- ICON FIX: 'coins' -> 'database' -->
+                                Select Cryptocurrency
+                            </label>
+                            <div class="relative">
+                                <select id="cryptoSelect" class="w-full appearance-none bg-gray-100/50 dark:bg-black/30 border border-gray-300 dark:border-white/20 rounded-xl py-4 px-5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all">
+                                    <option value="">Choose cryptocurrency...</option>
+                                    <option value="BTC" selected>🟠 Bitcoin (BTC)</option>
+                                    <option value="ETH">🔵 Ethereum (ETH)</option>
+                                    <option value="ADA">🔹 Cardano (ADA)</option>
+                                    <option value="SOL">🟣 Solana (SOL)</option>
+                                    <!-- <option value="MATIC">🟣 Polygon (MATIC)</option> -->
+                                    <option value="DOT">🔴 Polkadot (DOT)</option>
+                                    <option value="AVAX">🔴 Avalanche (AVAX)</option>
+                                    <option value="LINK">🔵 Chainlink (LINK)</option>
+                                    <!-- <option value="UNI">🟡 Uniswap (UNI)</option> -->
+                                    <option value="LTC">⚪ Litecoin (LTC)</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none">
+                                    <i data-feather="chevron-down" class="w-5 h-5 text-cyan-600 dark:text-cyan-400 dropdown-arrow"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 
+                          HACKATHON FIX (Raasta 2): 7-day aur 30-day buttons hata diye
+                          Naya Info Box daala gaya hai.
+                        -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-3">
+                                <i data-feather="clock" class="w-4 h-4 inline mr-2 text-purple-600 dark:text-purple-400"></i>
+                                Prediction Timeframe
+                            </label>
+                             <div class="p-4 bg-gray-100/50 dark:bg-white/5 rounded-xl text-center text-gray-700 dark:text-gray-300">
+                                <i data-feather="sunrise" class="w-5 h-5 mb-2 mx-auto text-cyan-600 dark:text-cyan-400"></i>
+                                <span class="block text-sm font-semibold">1 Day Ahead Prediction</span>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400">Using our advanced LSTM model</span>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" id="predictBtn" class="w-full flex items-center justify-center space-x-3 rounded-xl py-4 px-6 font-bold text-white bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 transform hover:scale-105">
+                            <i data-feather="cpu" class="w-5 h-5"></i> <!-- ICON FIX: 'brain' -> 'cpu' -->
+                            <span class="font-bold">Generate AI Prediction</span>
+                            <i data-feather="star" class="w-4 h-4"></i> <!-- ICON FIX: 'sparkles' -> 'star' -->
+                        </button>
+                    </form>
+                    
+                    <!-- 
+                        SENIOR DEV FIX:
+                        1. Dark mode background ko dark (dark:bg-black/20) kar diya hai.
+                        2. Text colors ko dono themes ke liye high-contrast set kar diya hai.
+                    -->
+                    <div id="predictionResult" class="hidden mt-8 p-6 bg-green-100 dark:bg-black/20 rounded-2xl border border-green-300 dark:border-green-400/30 backdrop-blur-lg">
+                        <div class="text-center">
+                            <div class="flex items-center justify-center space-x-2 mb-4">
+                                <i data-feather="check-circle" class="w-5 h-5 text-green-600 dark:text-green-400"></i>
+                                <h3 class="text-xl font-bold text-green-700 dark:gradient-text">AI Prediction Complete</h3>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-black/5 dark:bg-white/5 rounded-xl p-4">
+                                    <p class="text-sm text-green-800 dark:text-gray-400 mb-1">Current Price</p>
+                                    <p id="currentPrice" class="text-xl font-bold text-green-900 dark:text-white">-</p>
+                                </div>
+                                <div class="bg-black/5 dark:bg-white/5 rounded-xl p-4">
+                                    <p class="text-sm text-green-800 dark:text-gray-400 mb-1">Predicted Price</p>
+                                    <p id="predictedPrice" class="text-xl font-bold text-cyan-700 dark:text-cyan-400">-</p>
+                                </div>
+                            </div>
+                            <div class="mt-4 p-4 bg-black/5 dark:bg-white/5 rounded-xl">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm text-green-800 dark:text-gray-400">Expected Change:</span>
+                                    <span id="changePercent" class="font-bold text-lg text-green-900 dark:text-white">-</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-sm text-green-800 dark:text-gray-400">Target Date:</span>
+                                    <span id="predictionDate" class="font-medium text-green-900 dark:text-white">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 
+                        SENIOR DEV FIX:
+                        Error box text ko bhi high-contrast kar diya hai.
+                    -->
+                    <div id="errorMessage" class="hidden mt-6 p-6 bg-red-100 dark:bg-black/20 rounded-2xl border border-red-300 dark:border-red-400/30 backdrop-blur-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center">
+                                <i data-feather="alert-triangle" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-700 dark:text-red-300 mb-1">Prediction Failed</h4>
+                                <span class="text-red-600 dark:text-red-200 text-sm" id="errorText">An error occurred</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts and Data -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Price Chart -->
+                <div class="p-8 bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg">
+                    <div class="flex flex-col sm:flex-row items-center justify-between mb-8 gap-4">
+                        <div class="flex items-center space-x-4">
+                            <!-- Icon 7 -->
+                            <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center glow-effect">
+                                <i data-feather="trending-up" class="w-7 h-7 text-white"></i>
+                            </div>
+                            <div>
+                                <!-- 
+                                  FIXED: Added theme-aware text colors
+                                -->
+                                <h2 class="text-2xl font-bold text-purple-600 dark:text-purple-400">Live Price Chart</h2>
+                                <p class="text-sm text-gray-600 dark:text-gray-300">Real-time market data</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <!-- 
+                              Button classes match app.js logic
+                            -->
+                            <button class="chart-period-btn rounded-xl p-3 text-center transition-all duration-300 bg-cyan-600 text-white shadow-lg dark:bg-cyan-500" data-period="7">
+                                <i data-feather="calendar" class="w-4 h-4 mb-1 mx-auto"></i>
+                                <span class="text-xs">7D</span>
+                            </button>
+                            <button class="chart-period-btn rounded-xl p-3 text-center transition-all duration-300 bg-gray-100/50 hover:bg-gray-200/70 dark:bg-white/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300" data-period="30">
+                                <i data-feather="bar-chart" class="w-4 h-4 mb-1 mx-auto"></i>
+                                <span class="text-xs">30D</span>
+                            </button>
+                            <button class="chart-period-btn rounded-xl p-3 text-center transition-all duration-300 bg-gray-100/50 hover:bg-gray-200/70 dark:bg-white/5 dark:hover:bg-white/10 text-gray-700 dark:text-gray-300" data-period="90">
+                                <i data-feather="activity" class="w-4 h-4 mb-1 mx-auto"></i>
+                                <span class="text-xs">90D</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="h-96 bg-gray-100/50 dark:bg-gradient-to-br dark:from-black/20 dark:to-gray-800/20 rounded-2xl p-4 border border-gray-200 dark:border-white/10">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 
+                    NAYA CARD (STEP 2.4)
+                    Yeh hai "AI Market Analysis" card jo pehle missing tha.
+                    Ismein `analyzeBtn` aur `analysisOutput` IDs hain.
+                -->
+                <div class="p-8 bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center glow-effect">
+                            <i data-feather="message-circle" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-blue-600 dark:text-blue-400">AI Analyst Insight</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Powered by GPT-4o</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <button type="button" id="analyzeBtn" class="w-full flex items-center justify-center space-x-3 rounded-xl py-4 px-6 font-bold text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-blue-500/30 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            <!-- Loading spinner SVG (app.js se control hoga) -->
+                            <i data-feather="zap" class="w-5 h-5"></i>
+                            <span class="font-bold">Get AI Insight</span>
+                        </button>
+                        <div id="analysisOutput" class="p-4 bg-gray-100/50 dark:bg-white/5 rounded-xl text-gray-700 dark:text-gray-300 min-h-[100px]">
+                            <p class="text-gray-500 dark:text-gray-400">Please generate a prediction first...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Predictions History -->
+                <div class="p-8 bg-white/60 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg">
+                    <div class="flex items-center space-x-4 mb-8">
+                        <!-- Icon 8 (ADDED GLOW) -->
+                        <div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center glow-effect">
+                            <i data-feather="clock" class="w-7 h-7 text-white"></i> <!-- ICON FIX: 'history' -> 'clock' -->
+                        </div>
+                        <div>
+                            <!-- 
+                              FIXED: Added theme-aware text colors
+                            -->
+                            <h2 class="text-2xl font-bold text-orange-600 dark:text-orange-400">Prediction History</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-300">Track your AI forecasts</p>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto bg-white/60 dark:bg-white/5 rounded-2xl border border-gray-200 dark:border-white/10">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200 dark:border-white/20 bg-gray-100/50 dark:bg-gradient-to-r dark:from-cyan-500/5 dark:to-purple-500/5">
+                                    <th class="text-left py-4 px-4 text-gray-700 dark:text-gray-200 font-bold">
+                                        <i data-feather="database" class="w-4 h-4 inline mr-2 text-cyan-600 dark:text-cyan-400"></i> <!-- ICON FIX: 'coins' -> 'database' -->
+                                        Crypto
+                                    </th>
+                                    <th class="text-left py-4 px-4 text-gray-700 dark:text-gray-200 font-bold">
+                                        <i data-feather="calendar" class="w-4 h-4 inline mr-2 text-purple-600 dark:text-purple-400"></i>
+                                        Date
+                                    </th>
+                                    <th class="text-right py-4 px-4 text-gray-700 dark:text-gray-200 font-bold">
+                                        <i data-feather="trending-up" class="w-4 h-4 inline mr-2 text-green-600 dark:text-green-400"></i>
+                                        Predicted
+                                    </th>
+                                    <th class="text-right py-4 px-4 text-gray-700 dark:text-gray-200 font-bold">
+                                        <i data-feather="dollar-sign" class="w-4 h-4 inline mr-2 text-blue-600 dark:text-blue-400"></i>
+                                        Actual
+                                    </th>
+                                    <th class="text-right py-4 px-4 text-gray-700 dark:text-gray-200 font-bold">
+                                        <i data-feather="check-circle" class="w-4 h-4 inline mr-2 text-orange-600 dark:text-orange-400"></i>
+                                        Status
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Default "No Predictions" state -->
+                                <tr>
+                                    <td colspan="5" class="text-center py-12 text-gray-500 dark:text-gray-400">
+                                        <div class="flex flex-col items-center space-y-4">
+                                            <div class="w-16 h-16 bg-gray-200/50 dark:bg-gradient-to-br dark:from-cyan-500/20 dark:to-purple-500/20 rounded-2xl flex items-center justify-center">
+                                                <i data-feather="database" class="w-8 h-8 text-cyan-600 dark:text-cyan-400"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="text-lg font-bold text-gray-700 dark:text-gray-300 mb-1">No Predictions Yet</h3>
+                                                <p class="text-sm text-gray-500 dark:text-gray-500">Generate your first AI prediction to see it here!</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-gray-900/80 backdrop-blur-lg flex items-center justify-center z-50">
+        <div class="p-10 text-center max-w-md mx-4 bg-white/10 dark:bg-black/20 border border-gray-200 dark:border-white/10 backdrop-blur-lg rounded-2xl shadow-lg">
+            <div class="relative mb-6">
+                <div class="animate-spin w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full mx-auto"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i data-feather="cpu" class="w-6 h-6 text-cyan-400 animate-pulse"></i> <!-- ICON FIX: 'cpu' -->
+                </div>
+            </div>
+            <h3 class="text-2xl font-bold gradient-text mb-3">AI Processing</h3>
+            <p class="text-gray-200 dark:text-gray-300 mb-4">Analyzing market patterns and generating prediction...</p>
+            <div class="flex justify-center space-x-1">
+                <div class="w-2 h-2 bg-cyan-400 rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+      IMPORTANT: Load app.js at the END of the body
+    -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>

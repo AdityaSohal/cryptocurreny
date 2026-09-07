@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: crypto-price-predictor
+    env: python
+    region: oregon
+    branch: main
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    plan: starter
+    autoDeploy: true
