@@ -1,3 +1,0 @@
-cd C:\Users\adity\OneDrive\Desktop\cryptocurreny
-venv\Scripts\activate
-python main.py
