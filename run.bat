@@ -26,6 +26,8 @@ IF NOT EXIST "venv\Scripts\python.exe" (
 ) ELSE (
     echo Virtual environment found.
     call venv\Scripts\activate.bat
+    echo Checking dependencies...
+    python -m pip install -r requirements.txt
 )
 
 echo.
