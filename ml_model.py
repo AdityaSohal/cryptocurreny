@@ -6,35 +6,13 @@ import pickle
 import os
 import logging
 from datetime import datetime, timedelta
-import ta  # Technical Analysis library
+import ta 
 import warnings
 warnings.filterwarnings('ignore')
 
-# ---------------------------------------------------------------------------
-# DATA SOURCE: Binance public REST API
-# ---------------------------------------------------------------------------
-# Why Binance instead of CoinGecko:
-#   - CoinGecko's free /coins/{id}/ohlc endpoint ONLY accepts days in
-#     {1,7,14,30,90,180,365}. Any other value (e.g. 60, 100, 200) returns
-#     HTTP 400, which the old retry loop mistook for a transient error and
-#     kept retrying until it gave up.
-#   - CoinGecko's free tier rate limit is ~5-15 req/min, which a training
-#     loop over 8 symbols x 2 endpoints blows through immediately.
-#   - Binance's public market-data endpoints need no API key, allow ~1200
-#     weight/min, and return raw daily OHLCV directly (no need to merge two
-#     endpoints for volume like CoinGecko required).
-# Why not go back to Yahoo/yfinance: it actively blocks cloud/datacenter
-# IPs (Render, AWS, GCP, etc.), which is what caused the original
-# JSONDecodeError problem — that hasn't changed.
-#
-# NOTE: Binance is geo-restricted in a handful of countries/regions. If
-# requests to binance.com fail with a connection error in your deployment
-# region, use Binance.US (api.binance.us, same schema, fewer symbols) or
-# keep the CoinGecko fallback included below.
 
 BINANCE_BASE_URL = "https://api.binance.com/api/v3"
 
-# Maps our ticker symbols to Binance trading pairs (always vs USDT)
 BINANCE_SYMBOLS = {
     'BTC': 'BTCUSDT',
     'ETH': 'ETHUSDT',
